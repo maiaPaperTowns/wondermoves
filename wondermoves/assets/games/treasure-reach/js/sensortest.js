@@ -21,6 +21,11 @@ window.TR = window.TR || {};
   const $ = s => document.querySelector(s);
   const FRESH_MS = 400;       // a reading older than this = "no reading"
   const BACK_MM = 30;         // after a chest, the reading must go back above threshold + this
+  const OK_WINDOW_MS = 250;    // a reach counts while >= OK_SHARE of the last 250 ms of readings are in range
+  const OK_SHARE = 0.6;
+  const BACK_WINDOW_MS = 300;  // re-arm once >= BACK_SHARE of the last 300 ms are clearly out (or none at all)
+  const BACK_SHARE = 0.8;
+  const median = a => { const b = a.slice().sort((x, y) => x - y); return b[b.length >> 1]; };
   const GRAPH_S = 10;         // seconds shown in the graph
   const GRAPH_MAX_MM = 400;   // graph top (above the 260 mm threshold)
   const DEFAULT_MM = 260;     // chest opens when the hand is this close to the sensor or closer
@@ -67,11 +72,19 @@ window.TR = window.TR || {};
 
     /** Game measurement for the test (used by TR.Game.measure in 'sensor' mode). */
     measure() {
-      const d = this.reading();
+      // Judge a short window of readings, not just the newest one. At 20-30 cm the 18° beam
+      // can flick between the hand and whatever is behind it; one stray reading used to reset
+      // the hold to zero. Now a reach counts while most recent readings are in range, and the
+      // chest only re-arms once the hand has clearly moved away.
+      const now = performance.now();
+      const inWin = ms => this.readings.filter(r => now - r[0] <= ms).map(r => r[1]);
+      const near = inWin(OK_WINDOW_MS), away = inWin(BACK_WINDOW_MS);
+      const frac = (a, f) => a.length ? a.filter(f).length / a.length : 0;
+      const d = near.length ? median(near) : this.reading();
       const far = Math.max(threshold + 60, 200);
       const v = d == null ? 0 : Math.max(0, Math.min(1, (far - d) / (far - threshold)));
-      const ok = d != null && d <= threshold;
-      const back = d == null || d > threshold + BACK_MM;
+      const ok = near.length >= 2 && frac(near, mm => mm <= threshold) >= OK_SHARE;
+      const back = away.length === 0 || frac(away, mm => mm > threshold + BACK_MM) >= BACK_SHARE;
       return { p: { left: v, right: v }, bar: ok ? 1 : Math.min(v, 0.97), ok, back };
     },
 
