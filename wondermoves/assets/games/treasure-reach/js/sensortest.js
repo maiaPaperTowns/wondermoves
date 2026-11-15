@@ -22,11 +22,12 @@ window.TR = window.TR || {};
   const FRESH_MS = 400;       // a reading older than this = "no reading"
   const BACK_MM = 30;         // after a chest, the reading must go back above threshold + this
   const GRAPH_S = 10;         // seconds shown in the graph
-  const GRAPH_MAX_MM = 300;   // graph top
-  const KEY = 'treasureReach.sensorTest.thresholdMm';
+  const GRAPH_MAX_MM = 400;   // graph top (above the 260 mm threshold)
+  const DEFAULT_MM = 260;     // chest opens when the hand is this close to the sensor or closer
+  const KEY = 'treasureReach.sensorTest.thresholdMm.v3';   // new key, so an older saved value doesn't override the default
 
-  let threshold = 60;
-  try { threshold = +localStorage.getItem(KEY) || 60; } catch (_) { /* ignore */ }
+  let threshold = DEFAULT_MM;
+  try { threshold = +localStorage.getItem(KEY) || DEFAULT_MM; } catch (_) { /* ignore */ }
 
   const T = TR.SensorTest = {
     enabled: true,            // this branch: Treasure Reach always runs as the sensor test
@@ -75,7 +76,7 @@ window.TR = window.TR || {};
     },
 
     setThreshold(mm) {
-      threshold = Math.max(5, Math.min(400, Math.round(mm)));
+      threshold = Math.max(5, Math.min(1200, Math.round(mm)));
       try { localStorage.setItem(KEY, threshold); } catch (_) { /* ignore */ }
       $('#stThr').textContent = threshold + ' mm';
     },
