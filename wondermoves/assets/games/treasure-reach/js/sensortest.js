@@ -27,9 +27,9 @@ window.TR = window.TR || {};
   const BACK_SHARE = 0.8;
   const median = a => { const b = a.slice().sort((x, y) => x - y); return b[b.length >> 1]; };
   const GRAPH_S = 10;         // seconds shown in the graph
-  const GRAPH_MAX_MM = 400;   // graph top (above the 260 mm threshold)
-  const DEFAULT_MM = 260;     // chest opens when the hand is this close to the sensor or closer
-  const KEY = 'treasureReach.sensorTest.thresholdMm.v3';   // new key, so an older saved value doesn't override the default
+  const GRAPH_MAX_MM = 300;   // graph top
+  const DEFAULT_MM = 30;      // chest opens when the hand is this close to the sensor or closer
+  const KEY = 'treasureReach.sensorTest.thresholdMm.v4';   // new key, so an older saved value doesn't override the default
 
   let threshold = DEFAULT_MM;
   try { threshold = +localStorage.getItem(KEY) || DEFAULT_MM; } catch (_) { /* ignore */ }
