@@ -20,11 +20,11 @@ window.TR = window.TR || {};
 (function () {
   const $ = s => document.querySelector(s);
   const FRESH_MS = 400;       // a reading older than this = "no reading"
-  const BACK_MM = 30;         // after a chest, the reading must go back above threshold + this
-  const OK_WINDOW_MS = 250;    // a reach counts while >= OK_SHARE of the last 250 ms of readings are in range
-  const OK_SHARE = 0.6;
-  const BACK_WINDOW_MS = 300;  // re-arm once >= BACK_SHARE of the last 300 ms are clearly out (or none at all)
-  const BACK_SHARE = 0.8;
+  const BACK_MM = 20;         // after a chest, the reading must go back above threshold + this
+  const OK_WINDOW_MS = 150;    // a reach counts while >= OK_SHARE of the last 150 ms of readings are in range
+  const OK_SHARE = 0.5;
+  const BACK_WINDOW_MS = 200;  // re-arm once >= BACK_SHARE of the last 200 ms are clearly out (or none at all)
+  const BACK_SHARE = 0.7;
   const median = a => { const b = a.slice().sort((x, y) => x - y); return b[b.length >> 1]; };
   const GRAPH_S = 10;         // seconds shown in the graph
   const GRAPH_MAX_MM = 300;   // graph top

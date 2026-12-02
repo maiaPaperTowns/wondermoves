@@ -180,7 +180,7 @@
         } else { this.state = 'rest'; this.hold = 0; }
       } else if (this.state === 'open') {
         this.openT += dt;
-        if (this.openT > 2.4) { this.state = 'return'; WM.Buddy.say(pick(TR.LINES.back), 0); }
+        if (this.openT > (this.mode === 'sensor' ? 0.9 : 2.4)) { this.state = 'return'; WM.Buddy.say(pick(TR.LINES.back), 0); }
       } else if (this.state === 'return') {
         if (m.back) this.closeChest();
       }
